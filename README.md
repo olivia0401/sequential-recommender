@@ -33,6 +33,9 @@ python -m experiments.run_eda --dataset movielens
 
 # Four-model comparison, user segments, repeated seeds, paired tests and latency
 python -m experiments.run_benchmark --dataset movielens --seeds 42 43 44 --epochs 20
+
+# Render figures from the generated CSV files
+python -m experiments.plot_results --results-dir results --output-dir results/figures
 ```
 
 Use `--dataset retailrocket` for RetailRocket. Override the data location with `--data`,
@@ -49,10 +52,12 @@ RetailRocket is observational event data, not a randomized recommendation log.
 Consequently the SNIPS module is exploratory: its popularity logging-policy
 probabilities are a proxy, and estimates do not establish causal business impact.
 See [RESEARCH_REPORT.md](RESEARCH_REPORT.md) for the research questions, protocol,
-interpretation limits, and a results template. No benchmark claim is made until the
-commands have been run on locally downloaded data.
+and interpretation limits. The MovieLens-1M results below are preliminary; run the
+benchmark locally for other datasets or to change its configuration.
 
 The first MovieLens-1M quick benchmark (3 seeds, 3 neural epochs) is documented in
-[MOVIELENS_RESULTS_ZH.md](MOVIELENS_RESULTS_ZH.md), with machine-readable CSVs in
+[MOVIELENS_RESULTS.md](MOVIELENS_RESULTS.md), with figures and machine-readable CSVs in
 [`results/`](results/). These are preliminary sampled-candidate results, not a full
 hyperparameter search or full-catalog evaluation.
+
+![MovieLens-1M model comparison](results/figures/model_comparison.png)

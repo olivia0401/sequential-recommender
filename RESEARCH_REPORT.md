@@ -2,9 +2,10 @@
 
 ## Status
 
-This repository contains a reproducible experiment pipeline, but it does not yet
-contain measured benchmark results. The datasets are not included in the repository.
-Do not interpret the empty template below or the example hypotheses as findings.
+This repository contains a reproducible experiment pipeline and a preliminary
+MovieLens-1M quick benchmark. See [MOVIELENS_RESULTS.md](MOVIELENS_RESULTS.md) for
+the measured results and figures. The datasets are not included in the repository.
+The quick benchmark is not a completed hyperparameter search or final paper result.
 
 ## Research questions
 
