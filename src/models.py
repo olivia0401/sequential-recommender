@@ -78,6 +78,7 @@ class SASRec(nn.Module):
 
 
 def train_model(model, data, max_len=50, epochs=20, batch_size=128, lr=1e-3, device=None):
+    import copy
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     ds = SequenceDataset(list(data.train.values()), max_len)
@@ -85,6 +86,8 @@ def train_model(model, data, max_len=50, epochs=20, batch_size=128, lr=1e-3, dev
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.CrossEntropyLoss(ignore_index=PAD)
 
+    best_score = -float("inf")
+    best_state = None
     for ep in range(1, epochs + 1):
         model.train()
         total = 0.0
@@ -99,12 +102,17 @@ def train_model(model, data, max_len=50, epochs=20, batch_size=128, lr=1e-3, dev
         val = evaluate(model, data, split="val", max_len=max_len, device=device)
         print(f"epoch {ep:2d}  loss {total/len(loader):.4f}  "
               f"val Recall@10 {val['Recall@10']:.4f}  val NDCG@10 {val['NDCG@10']:.4f}")
+        if val["NDCG@10"] > best_score:
+            best_score = val["NDCG@10"]
+            best_state = copy.deepcopy(model.state_dict())
+    if best_state is not None:
+        model.load_state_dict(best_state)
     return model
 
 
 @torch.no_grad()
 def evaluate(model, data, split="test", max_len=50, n_neg=100, device=None,
-             seed=42, batch_size=256):
+             seed=42, batch_size=256, return_user_metrics=False):
     from .metrics import aggregate, rank_of_true
     from .data import sample_negatives
 
@@ -136,4 +144,7 @@ def evaluate(model, data, split="test", max_len=50, n_neg=100, device=None,
         for row in scores:
             ranks.append(rank_of_true(row, true_index=0))
 
-    return aggregate(ranks)
+    metrics = aggregate(ranks)
+    if return_user_metrics:
+        return metrics, ranks
+    return metrics

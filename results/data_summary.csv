@@ -1,0 +1,2 @@
+dataset,users,catalog_items,train_interactions,user_item_sparsity,sequence_length_p50,sequence_length_p90,sequence_length_p99,within_user_repeat_interaction_rate,top_1pct_item_interaction_share,item_popularity_gini
+movielens,6040,3706,988129,0.9558560397851346,96.0,400.0,906.659999999998,0.0,0.08919685587610525,0.6338450120975736

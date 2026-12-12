@@ -8,10 +8,12 @@ from .data import load_movielens_1m, load_retailrocket, sample_negatives
 from .metrics import aggregate, rank_of_true
 
 
-def eval_baseline(model, data, split="test", n_neg=100, seed=42):
+def eval_baseline(model, data, split="test", n_neg=100, seed=42,
+                  return_user_metrics=False):
     rng = np.random.default_rng(seed)
     targets = data.val if split == "val" else data.test
     ranks = []
+    users = []
     for user, true_item in targets.items():
         history = list(data.train[user])
         if split == "test":
@@ -21,7 +23,11 @@ def eval_baseline(model, data, split="test", n_neg=100, seed=42):
         candidates = [true_item] + negs
         scores = model.score(history)[candidates]
         ranks.append(rank_of_true(scores, true_index=0))
-    return aggregate(ranks)
+        users.append(user)
+    metrics = aggregate(ranks)
+    if return_user_metrics:
+        return metrics, users, ranks
+    return metrics
 
 
 def set_seed(seed):
